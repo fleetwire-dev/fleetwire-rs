@@ -14,7 +14,7 @@
 //! run as a check (the public repository's CI does).
 //!
 //! The token is an unsigned, made-up JWT and the VIN is a placeholder. The mock server is
-//! `fleetwire-testkit`, the same one the crate's tests use. The prices are the request types' own
+//! `fleetwire-testkit`, the same one fleetwire's tests use. The prices are the request types' own
 //! values, not a live tariff.
 
 use std::os::unix::fs::{DirBuilderExt as _, OpenOptionsExt as _};

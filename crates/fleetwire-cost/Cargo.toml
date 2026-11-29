@@ -19,3 +19,12 @@ workspace = true
 [dependencies]
 # The request types and their `Pricing` category; the cost of a call is read from them.
 fleetwire = { path = "../fleetwire", version = "0.2.1" }
+
+[dev-dependencies]
+# `examples/daily_limit` drives the real client through the guard against this mock server. The
+# example lives in this crate, not in `crates/fleetwire`, because `crates/fleetwire` is overwritten
+# by the export from the private workspace and this crate is not.
+fleetwire-testkit = { path = "../fleetwire-testkit" }
+# The example builds its made-up token and the mock's JSON bodies; both are already in the tree.
+serde_json = { workspace = true }
+base64 = { version = "0.23", default-features = false, features = ["std"] }
