@@ -6,6 +6,15 @@ All notable changes to `fleetwire` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `examples/daily_limit`: drives the real client through `fleetwire_cost::DailyLimitGuard`
+  against a mock Fleet API on a loopback port. A limit with room for two billed requests lets two
+  through, refuses the third before it is sent (the mock server records no request for it), lets a
+  free call through, and refuses again after the total is saved to a ledger file and read back by a
+  new guard. It needs no account or token, exits non-zero if one of its 18 claims stops holding,
+  and CI runs it with the other examples that need no account.
+
 ## [0.2.1] - 2026-11-26
 
 No change to the library's public API. One error is classified differently (see Fixed).
