@@ -37,7 +37,8 @@ httpdate = "1"
 # The mock HTTP server the tests use (std only; a dev-dependency, so it never enters a consumer's tree).
 fleetwire-testkit = { path = "../fleetwire-testkit" }
 # The daily limit and ledger that `examples/daily_limit` drives the client through. Path only, so
-# it is dropped from the published manifest like the testkit.
+# it is dropped from the published manifest like the testkit. Examples only: fleetwire-cost depends
+# on fleetwire, so a unit test here would see two copies of fleetwire's types.
 fleetwire-cost = { path = "../fleetwire-cost" }
 
 [package.metadata.docs.rs]
