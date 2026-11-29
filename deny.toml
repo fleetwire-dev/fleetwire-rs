@@ -19,8 +19,7 @@ allow = ["CDLA-Permissive-2.0"]
 [bans]
 multiple-versions = "warn"
 wildcards = "deny"
-# `fleetwire-testkit` and `fleetwire-cost` (in fleetwire's dev-dependencies) are path-only, so they
-# have no version there.
+# `fleetwire-testkit` is a path-only dev-dependency that is never published, so it has no version.
 # This allows wildcards for path dependencies only; `foo = "*"` from crates.io is still an error.
 allow-wildcard-paths = true
 

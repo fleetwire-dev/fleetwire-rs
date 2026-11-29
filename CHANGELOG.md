@@ -8,7 +8,7 @@ All notable changes to `fleetwire` are recorded here. The format follows
 
 ### Added
 
-- `examples/daily_limit`: drives the real client through `fleetwire_cost::DailyLimitGuard`
+- `crates/fleetwire-cost/examples/daily_limit`: drives the real client through `fleetwire_cost::DailyLimitGuard`
   against a mock Fleet API on a loopback port. A limit with room for two billed requests lets two
   through, refuses the third before it is sent (the mock server records no request for it), lets a
   free call through, and refuses again after the total is saved to a ledger file and read back by a

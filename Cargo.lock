@@ -67,7 +67,6 @@ name = "fleetwire"
 version = "0.2.1"
 dependencies = [
  "base64 0.23.1",
- "fleetwire-cost",
  "fleetwire-testkit",
  "http",
  "httpdate",
@@ -84,7 +83,10 @@ dependencies = [
 name = "fleetwire-cost"
 version = "0.1.0"
 dependencies = [
+ "base64 0.23.1",
  "fleetwire",
+ "fleetwire-testkit",
+ "serde_json",
 ]
 
 [[package]]
