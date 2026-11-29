@@ -12,6 +12,8 @@ keywords = ["tesla", "fleet", "api", "billing", "cost"]
 categories = ["api-bindings"]
 # Not published until the 0.3.0 release adds the daily limit and the ledger.
 publish = false
+# The example needs fleetwire-testkit, which is not published, so it stays out of the package.
+exclude = ["examples/"]
 
 [lints]
 workspace = true
@@ -26,5 +28,7 @@ fleetwire = { path = "../fleetwire", version = "0.2.1" }
 # by the export from the private workspace and this crate is not.
 fleetwire-testkit = { path = "../fleetwire-testkit" }
 # The example builds its made-up token and the mock's JSON bodies; both are already in the tree.
+# Keep base64 on the version crates/fleetwire uses: the lock file comes from the export, so a
+# version only this crate asks for would not be in it.
 serde_json = { workspace = true }
 base64 = { version = "0.23", default-features = false, features = ["std"] }
