@@ -75,7 +75,7 @@ impl fmt::Display for LimitError {
         match self {
             LimitError::Exceeded { limit, spent, cost } => write!(
                 f,
-                "daily limit reached: {spent} spent plus {cost} for this call is over {limit}"
+                "daily limit would be exceeded: {spent} spent plus {cost} for this call is over {limit}"
             ),
             LimitError::Cost(e) => write!(f, "call refused because its cost is unknown: {e}"),
         }
@@ -123,11 +123,13 @@ pub enum GuardError<E> {
     Send(E),
 }
 
-impl<E: fmt::Display> fmt::Display for GuardError<E> {
+/// Says which side failed; the reason is the [`source`](std::error::Error::source), so a chain of
+/// errors prints it once.
+impl<E> fmt::Display for GuardError<E> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            GuardError::Refused(e) => write!(f, "{e}"),
-            GuardError::Send(e) => write!(f, "{e}"),
+            GuardError::Refused(_) => f.write_str("call refused before sending"),
+            GuardError::Send(_) => f.write_str("send failed after its cost was counted"),
         }
     }
 }
@@ -160,7 +162,7 @@ impl<E: std::error::Error + 'static> std::error::Error for GuardError<E> {
 /// assert!(matches!(second, Err(GuardError::Refused(LimitError::Exceeded { .. }))));
 /// assert_eq!(sent, 1);
 /// ```
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug)]
 pub struct DailyLimitGuard {
     limit: Microdollars,
     day: Option<DayKey>,

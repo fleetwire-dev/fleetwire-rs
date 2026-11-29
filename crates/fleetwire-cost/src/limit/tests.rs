@@ -366,7 +366,7 @@ fn messages_name_the_amounts() {
     };
     assert_eq!(
         e.to_string(),
-        "daily limit reached: $0.004000 spent plus $0.002000 for this call is over $0.004000"
+        "daily limit would be exceeded: $0.004000 spent plus $0.002000 for this call is over $0.004000"
     );
     assert_eq!(
         LimitError::Cost(CostError::UnknownPricing).to_string(),
@@ -394,4 +394,21 @@ fn error_messages_are_lowercase_without_trailing_punctuation() {
         );
         assert!(!m.ends_with(['.', '!', '?']), "{m}");
     }
+}
+
+#[test]
+fn guard_errors_name_the_side_and_leave_the_reason_to_source() {
+    use std::error::Error as _;
+
+    let refused: GuardError<LimitError> =
+        GuardError::Refused(LimitError::Cost(CostError::UnknownPricing));
+    assert_eq!(refused.to_string(), "call refused before sending");
+    assert_eq!(
+        refused.source().map(ToString::to_string),
+        Some(LimitError::Cost(CostError::UnknownPricing).to_string())
+    );
+
+    let failed: GuardError<LimitError> = GuardError::Send(LimitError::Cost(CostError::Overflow));
+    assert_eq!(failed.to_string(), "send failed after its cost was counted");
+    assert!(failed.source().is_some());
 }
