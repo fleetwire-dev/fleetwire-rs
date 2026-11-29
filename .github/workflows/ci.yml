@@ -116,3 +116,4 @@ jobs:
         run: |
           cargo +stable run --locked --example pricing_table
           cargo +stable run --locked --example offline_demo
+          cargo +stable run --locked --example daily_limit

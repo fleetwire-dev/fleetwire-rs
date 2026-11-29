@@ -51,6 +51,7 @@ single redaction layer, and the types that hold them print no secrets through `D
 git clone https://github.com/fleetwire-dev/fleetwire-rs && cd fleetwire-rs
 cargo run --example pricing_table   # which of the sixteen endpoints are billed
 cargo run --example offline_demo    # four of the five refusals, against a local mock server
+cargo run --example daily_limit     # a paid call refused at a daily limit (fleetwire-cost)
 ```
 
 `offline_demo` starts a mock Fleet API on a loopback port and drives the real client against it in
