@@ -7,7 +7,9 @@
 //!
 //! The guard counts only the calls that pass through it. It does not read the system clock: the
 //! caller names the day with a [`DayKey`] on every call, and a later day starts a new total. It
-//! does not write anything to disk; the total is lost when the guard is dropped.
+//! does not write anything to disk itself; [`DailyLimitGuard::entry`] and
+//! [`DailyLimitGuard::resume`] carry the total to and from a ledger file
+//! ([`save_ledger`](crate::save_ledger), [`load_ledger`](crate::load_ledger)).
 //!
 //! The day only moves forward. A call named with a far later day (a clock that jumped ahead, or a
 //! wrong [`DayKey::new`]) makes that the current day, and every call after it is counted against
@@ -19,6 +21,7 @@ use std::fmt;
 use fleetwire::FleetGet;
 
 use crate::cost::{CostError, cost_of_request};
+use crate::ledger::LedgerEntry;
 use crate::money::Microdollars;
 
 /// Seconds in a day.
@@ -176,6 +179,31 @@ impl DailyLimitGuard {
             limit,
             day: None,
             spent: Microdollars::ZERO,
+        }
+    }
+
+    /// A guard that allows up to `limit` a day and carries on counting from `entry`, as read from
+    /// a ledger file.
+    ///
+    /// The entry's day becomes the current day, with the same rules as a call naming it: a later
+    /// day starts a new total, an earlier one is counted against it.
+    pub const fn resume(limit: Microdollars, entry: LedgerEntry) -> DailyLimitGuard {
+        DailyLimitGuard {
+            limit,
+            day: Some(entry.day),
+            spent: entry.spent,
+        }
+    }
+
+    /// The current day and its total, to write to a ledger file, or `None` before any call has
+    /// been counted.
+    pub const fn entry(&self) -> Option<LedgerEntry> {
+        match self.day {
+            Some(day) => Some(LedgerEntry {
+                day,
+                spent: self.spent,
+            }),
+            None => None,
         }
     }
 

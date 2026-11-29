@@ -21,15 +21,18 @@
 //! above a limit. It counts only the calls that pass through it, keeps the total in memory, and
 //! takes the day from the caller ([`DayKey`]) instead of reading the system clock.
 //!
-//! Not in this crate yet: a ledger file that keeps the total across runs. It comes later in the
-//! 0.3.0 work.
+//! A ledger file keeps that total across runs. [`save_ledger`] writes it atomically (a new file
+//! renamed over the old one), so a crash leaves the previous record or the new one, never part of
+//! one, and [`load_ledger`] refuses anything that is not a complete record.
 
 mod cost;
+mod ledger;
 mod limit;
 mod money;
 mod table;
 
 pub use cost::{CostError, cost_of_pricing, cost_of_request, cost_of_units};
+pub use ledger::{LedgerEntry, LedgerError, load_ledger, save_ledger};
 pub use limit::{DailyLimitGuard, DayKey, GuardError, LimitError, check_daily_limit};
 pub use money::Microdollars;
 pub use table::{Category, MONTHLY_DISCOUNT};
