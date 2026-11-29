@@ -138,8 +138,13 @@ fn run() -> Res<u32> {
     ));
     let mut resumed = DailyLimitGuard::resume(LIMIT, loaded);
     let before = stage.all_requests()?;
-    // A program that keeps a ledger admits the call, saves, and only then sends it once.
+    // A program that keeps a ledger admits the call, saves, and only then sends it once. The
+    // send is written out here so that a guard which admitted the call would show on the server.
     let admitted = resumed.admit(today, &paid);
+    if admitted.is_ok() {
+        save_ledger(&ledger, resumed.entry().ok_or("the guard counted no day")?)?;
+        let _ = stage.client.send(&paid);
+    }
     report.seen(&stage)?;
     report.claim(
         "the resumed guard refuses the billed call",
@@ -173,8 +178,20 @@ fn run() -> Res<u32> {
     );
 
     report.claim(
-        "token refreshes: 0 (every request carried the seeded token)",
+        "token refreshes: 0",
         stage.refreshes.load(Ordering::SeqCst) == 0,
+    );
+    let expected = format!("Bearer {}", stage.token);
+    let received = stage.received()?;
+    report.claim(
+        &format!(
+            "all {} requests the server received carried the seeded token",
+            received.len()
+        ),
+        !received.is_empty()
+            && received
+                .iter()
+                .all(|r| r.header("authorization") == Some(expected.as_str())),
     );
 
     println!(
@@ -204,6 +221,8 @@ struct Stage {
     client: Client,
     dir: TokenDir,
     refreshes: Arc<AtomicUsize>,
+    /// The access token seeded in the token file.
+    token: String,
 }
 
 impl Stage {
@@ -225,7 +244,8 @@ impl Stage {
         );
 
         let dir = TokenDir::create()?;
-        dir.seed(&fake_jwt())?;
+        let token = fake_jwt();
+        dir.seed(&token)?;
         let refreshes = Arc::new(AtomicUsize::new(0));
         let refresher = CountingRefresher(Arc::clone(&refreshes));
         let tokens = TokenManager::new(dir.0.clone(), Arc::new(refresher));
@@ -237,6 +257,7 @@ impl Stage {
             client,
             dir,
             refreshes,
+            token,
         })
     }
 
