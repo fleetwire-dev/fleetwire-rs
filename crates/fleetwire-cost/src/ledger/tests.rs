@@ -95,7 +95,7 @@ fn a_write_that_fails_half_way_leaves_the_previous_file() {
     let before = fs::read(dir.ledger()).unwrap();
 
     let mut wrote = 0;
-    let err = save_with(&dir.ledger(), NEW, |file, bytes| {
+    let err = save_with(&dir.ledger(), NEW, counter(0), |file, bytes| {
         // Precondition: the record is long enough to split.
         assert!(bytes.len() > 2);
         wrote = bytes.len() / 2;
@@ -118,7 +118,7 @@ fn a_write_that_fails_half_way_leaves_the_previous_file() {
 #[test]
 fn a_write_that_fails_with_no_previous_file_leaves_no_ledger() {
     let dir = TempDir::new("halfway-fresh");
-    let err = save_with(&dir.ledger(), NEW, |file, bytes| {
+    let err = save_with(&dir.ledger(), NEW, counter(0), |file, bytes| {
         file.write_all(&bytes[..bytes.len() / 2])?;
         Err(io::Error::other(
             "made-up failure in the middle of the write",
@@ -136,14 +136,62 @@ fn a_temporary_file_left_by_a_crash_is_not_read() {
     save_ledger(&dir.ledger(), OLD).unwrap();
     // What a crash after a partial write of the temporary file leaves behind.
     let bytes = NEW.to_bytes();
-    let leftover = temp_path(&dir.0, std::ffi::OsStr::new("ledger.txt"));
+    let leftover = temp_path(&dir.0, std::ffi::OsStr::new("ledger.txt"), 0);
     fs::write(&leftover, &bytes[..bytes.len() / 2]).unwrap();
     assert_eq!(dir.names().len(), 2);
 
     assert_eq!(load_ledger(&dir.ledger()).unwrap(), Some(OLD));
-    // The next save still succeeds and replaces the ledger.
-    save_ledger(&dir.ledger(), NEW).unwrap();
+    // The next save, numbering its temporary file from zero as a new run does, still succeeds,
+    // and leaves the leftover alone.
+    save_with(&dir.ledger(), NEW, counter(0), |f, b| f.write_all(b)).unwrap();
     assert_eq!(load_ledger(&dir.ledger()).unwrap(), Some(NEW));
+    assert_eq!(fs::read(&leftover).unwrap(), &bytes[..bytes.len() / 2]);
+}
+
+/// A temporary-name counter that starts at `start`, as `TEMP_COUNTER` does in a new run.
+fn counter(start: u64) -> impl FnMut() -> u64 {
+    let mut n = start;
+    move || {
+        let v = n;
+        n += 1;
+        v
+    }
+}
+
+/// Leaves files under the first `count` temporary names, as that many earlier crashes would.
+fn leave_temps(dir: &TempDir, count: u64) {
+    for n in 0..count {
+        fs::write(
+            temp_path(&dir.0, std::ffi::OsStr::new("ledger.txt"), n),
+            b"left by a crash",
+        )
+        .unwrap();
+    }
+}
+
+#[test]
+fn a_save_skips_one_short_of_the_attempt_limit_of_leftover_names() {
+    let dir = TempDir::new("leftover-below");
+    leave_temps(&dir, u64::from(TEMP_ATTEMPTS) - 1);
+    save_with(&dir.ledger(), OLD, counter(0), |f, b| f.write_all(b)).unwrap();
+    assert_eq!(load_ledger(&dir.ledger()).unwrap(), Some(OLD));
+    // The leftovers are untouched and the save left nothing else.
+    assert_eq!(dir.names().len(), TEMP_ATTEMPTS as usize);
+}
+
+#[test]
+fn a_save_fails_when_every_name_it_may_try_is_taken() {
+    let dir = TempDir::new("leftover-at");
+    save_ledger(&dir.ledger(), OLD).unwrap();
+    leave_temps(&dir, u64::from(TEMP_ATTEMPTS));
+    let err = save_with(&dir.ledger(), NEW, counter(0), |f, b| f.write_all(b)).unwrap_err();
+    assert!(
+        matches!(&err, LedgerError::Io(e) if e.kind() == io::ErrorKind::AlreadyExists),
+        "{err:?}"
+    );
+    // The previous ledger and the leftovers are as they were.
+    assert_eq!(load_ledger(&dir.ledger()).unwrap(), Some(OLD));
+    assert_eq!(dir.names().len(), TEMP_ATTEMPTS as usize + 1);
 }
 
 #[test]
