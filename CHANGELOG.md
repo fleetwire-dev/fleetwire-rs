@@ -10,7 +10,8 @@ All notable changes to `fleetwire` are recorded here. The format follows
 
 No change to the `fleetwire` library's source or public API since 0.2.1. Its version moves to
 0.3.0 with the release that adds `fleetwire-cost`, a new crate in this workspace that refuses a
-paid call before it is sent. `fleetwire-cost` is not published to crates.io (`publish = false`).
+paid call before it is sent. `fleetwire-cost` keeps its own version, 0.1.0, and is not published
+to crates.io (`publish = false`).
 
 ### Added
 
@@ -34,9 +35,8 @@ paid call before it is sent. `fleetwire-cost` is not published to crates.io (`pu
   file in the same directory, flushes it, renames it over the old one and (on Unix) flushes the
   directory, so a crash leaves the previous record or the complete new one. `load_ledger` accepts
   only one complete record and reports anything else as corrupt rather than as nothing spent.
-  `DailyLimitGuard::resume` and `entry` move the total to and from the ledger. A temporary file
-  left behind by a crashed run no longer blocks every later save: a save skips a taken name and
-  tries the next, up to 32 names.
+  `DailyLimitGuard::resume` and `entry` move the total to and from the ledger. A save skips a
+  temporary file name left behind by a crashed run and tries the next, up to 32 names.
 - `daily_limit`, an example in the `fleetwire-cost` crate (`crates/fleetwire-cost/examples/`): drives the real client through `fleetwire_cost::DailyLimitGuard`
   against a mock Fleet API on a loopback port. A limit with room for two billed requests lets two
   through, refuses the third before it is sent (the mock server records no request for it), lets a
