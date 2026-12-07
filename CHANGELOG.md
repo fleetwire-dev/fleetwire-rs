@@ -6,14 +6,52 @@ All notable changes to `fleetwire` are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-14
+
+No change to the `fleetwire` library's source or public API since 0.2.1. Its version moves to
+0.3.0 with the release that adds `fleetwire-cost`, a new crate in this workspace that refuses a
+paid call before it is sent. `fleetwire-cost` is not published to crates.io (`publish = false`).
+
 ### Added
 
+- `fleetwire-cost` (`crates/fleetwire-cost`): Tesla's usage-based price table as published (Data
+  500 requests per $1, Commands 1,000 per $1, Wakes 50 per $1, Streaming signals 150,000 per $1,
+  and the $10 monthly discount), each value with its source page and the date it was read
+  (2026-11-28) in the doc comments. `Microdollars` is an integer amount so that sums are exact; a
+  Data request costs exactly 2,000 microdollars ($0.002). `cost_of_units`, `cost_of_pricing` and
+  `cost_of_request` price a call before it is sent: a request that is not charged costs zero, a
+  Data rate that disagrees with the table is `RateMismatch`, and an unknown pricing category is an
+  error, never zero.
+- `fleetwire_cost::DailyLimitGuard` refuses a paid call before it is sent when it would take the
+  day's total above a limit, so a refused call sends nothing. A total exactly at the limit is
+  allowed. `check_daily_limit` is the same decision as a pure function. The day comes from the
+  caller as a `DayKey`; the crate never reads the system clock. A later day starts a new total.
+  Unknown pricing and a rate mismatch are refused, never treated as free; a call that is not
+  charged passes even over the limit. A guard is not `Clone`, so two copies cannot spend the same
+  day's limit twice, and a `GuardError` says whether the call was refused before sending or failed
+  after its cost was counted.
+- A ledger file that carries the day's total across runs. `save_ledger` writes the record to a new
+  file in the same directory, flushes it, renames it over the old one and (on Unix) flushes the
+  directory, so a crash leaves the previous record or the complete new one. `load_ledger` accepts
+  only one complete record and reports anything else as corrupt rather than as nothing spent.
+  `DailyLimitGuard::resume` and `entry` move the total to and from the ledger. A temporary file
+  left behind by a crashed run no longer blocks every later save: a save skips a taken name and
+  tries the next, up to 32 names.
 - `daily_limit`, an example in the `fleetwire-cost` crate (`crates/fleetwire-cost/examples/`): drives the real client through `fleetwire_cost::DailyLimitGuard`
   against a mock Fleet API on a loopback port. A limit with room for two billed requests lets two
   through, refuses the third before it is sent (the mock server records no request for it), lets a
   free call through, and refuses again after the total is saved to a ledger file and read back by a
   new guard. It needs no account or token, exits non-zero if one of its 19 claims stops holding,
   and CI runs it with the other examples that need no account.
+- `scripts/check_invariants.py` gains an `issue-forms` gate: every issue form opens with a warning
+  against pasting tokens, VINs and coordinates, carries a `labels:` line and keeps its names and
+  labels in plain English; the issue chooser keeps blank issues off and links private
+  vulnerability reporting, and `SECURITY.md` carries the same link.
+
+### Changed
+
+- CI actions pinned to newer commits: `EmbarkStudios/cargo-deny-action` 2.1.4 and
+  `github/codeql-action/upload-sarif` 4.39.5.
 
 ## [0.2.1] - 2026-11-26
 
