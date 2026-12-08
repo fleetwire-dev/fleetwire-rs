@@ -6,7 +6,7 @@ All notable changes to `fleetwire` are recorded here. The format follows
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-14
+## [0.3.0] - 2026-12-08
 
 No change to the `fleetwire` library's source or public API since 0.2.1. Its version moves to
 0.3.0 with the release that adds `fleetwire-cost`, a new crate in this workspace that refuses a
