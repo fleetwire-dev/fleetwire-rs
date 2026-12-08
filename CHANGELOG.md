@@ -13,6 +13,15 @@ No change to the `fleetwire` library's source or public API since 0.2.1. Its ver
 paid call before it is sent. `fleetwire-cost` keeps its own version, 0.1.0, and is not published
 to crates.io (`publish = false`).
 
+### Security
+
+- The repository's lock file moves `serde_json` to 1.0.157 for RUSTSEC-2026-0649 (deserializing
+  `RawValue` from a `Map` skips JSON validation) and RUSTSEC-2026-0650 (parsing a `Value` from
+  untrusted input can overflow the stack). This crate does not use `RawValue`. It does parse
+  server responses into `serde_json::Value`; whether RUSTSEC-2026-0650 can be reached through that
+  path was not tested. A project that depends on fleetwire resolves `serde_json` in its own lock
+  file.
+
 ### Added
 
 - `fleetwire-cost` (`crates/fleetwire-cost`): Tesla's usage-based price table as published (Data
