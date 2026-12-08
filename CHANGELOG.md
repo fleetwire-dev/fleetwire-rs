@@ -6,6 +6,13 @@ All notable changes to `fleetwire` are recorded here. The format follows
 
 ## [Unreleased]
 
+### Release process
+
+- `fleetwire-cost` is no longer `publish = false`; its first version, 0.1.0, is published to
+  crates.io on its own, depending on `fleetwire` 0.3.0. Its first version is published by hand with
+  a token limited to that crate, because crates.io trusted publishing is added to a crate that
+  already exists. The release workflow still publishes `fleetwire` only.
+
 ## [0.3.0] - 2026-12-08
 
 No change to the `fleetwire` library's source or public API since 0.2.1. Its version moves to
