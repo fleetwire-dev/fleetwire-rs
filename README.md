@@ -119,7 +119,7 @@ instructions agents work under in this repository.
 | Path | What it is |
 |---|---|
 | `crates/fleetwire` | The client library, published to crates.io as [`fleetwire`](https://crates.io/crates/fleetwire). Start with its [README](crates/fleetwire/README.md). |
-| `crates/fleetwire-cost` | Tesla's published price table and the cost of a call worked out before it is sent, in whole microdollars. A daily limit that refuses a paid call before it is sent, counted in memory, and a ledger file, written atomically, that carries the total across runs. Part of the 0.3.0 work. Not published yet. |
+| `crates/fleetwire-cost` | Tesla's published price table and the cost of a call worked out before it is sent, in whole microdollars. A daily limit that refuses a paid call before it is sent, counted in memory, and a ledger file, written atomically, that carries the total across runs. Released in the workspace with 0.3.0; not published to crates.io. |
 | `crates/fleetwire-testkit` | A small mock HTTP server on std networking (no async runtime), used by the tests and by `offline_demo`. Not published. |
 | `docs/` | Architecture, safety boundaries and the development workflow. `docs/design/` holds the original specifications, plans and hand-over notes the crate was built from. |
 | `fuzz/` | Fuzz targets for the code that reads bytes the crate did not write: response bodies, tokens, the region URL. |

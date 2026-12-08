@@ -10,7 +10,7 @@ homepage.workspace = true
 authors.workspace = true
 keywords = ["tesla", "fleet", "api", "billing", "cost"]
 categories = ["api-bindings"]
-# Not published until the 0.3.0 release adds the daily limit and the ledger.
+# Not published to crates.io: 0.3.0 ships it in the workspace only.
 publish = false
 # The example needs fleetwire-testkit, which is not published, so it stays out of the package.
 exclude = ["examples/"]
