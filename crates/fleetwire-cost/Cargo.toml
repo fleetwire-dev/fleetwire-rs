@@ -10,8 +10,6 @@ homepage.workspace = true
 authors.workspace = true
 keywords = ["tesla", "fleet", "api", "billing", "cost"]
 categories = ["api-bindings"]
-# Not published until the 0.3.0 release adds the daily limit and the ledger.
-publish = false
 # The example needs fleetwire-testkit, which is not published, so it stays out of the package.
 exclude = ["examples/"]
 
@@ -20,7 +18,7 @@ workspace = true
 
 [dependencies]
 # The request types and their `Pricing` category; the cost of a call is read from them.
-fleetwire = { path = "../fleetwire", version = "0.2.1" }
+fleetwire = { path = "../fleetwire", version = "0.3.0" }
 
 [dev-dependencies]
 # `examples/daily_limit` drives the real client through the guard against this mock server. The
