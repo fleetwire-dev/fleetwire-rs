@@ -6,9 +6,10 @@ statement of what must not break.
 
 ## What this is
 
-An **unofficial, read-only** Rust client for the Tesla Fleet API, plus `fleetwire-testkit`, the
-small mock HTTP server its tests use. Start with [README.md](README.md) and
-[docs/architecture.md](docs/architecture.md).
+An **unofficial, read-only** Rust client for the Tesla Fleet API, plus `fleetwire-cost`, which
+works out the cost of a call before it is sent, refuses a paid call at a daily limit and keeps the
+total in a ledger file written atomically, and `fleetwire-testkit`, the small mock HTTP server the
+tests use. Start with [README.md](README.md) and [docs/architecture.md](docs/architecture.md).
 
 ## Where the code comes from
 
