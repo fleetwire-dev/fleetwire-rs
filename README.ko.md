@@ -35,17 +35,18 @@ Fleet API 는 종량제이고, 보통의 HTTP 클라이언트처럼 쓰면 손�
 git clone https://github.com/fleetwire-dev/fleetwire-rs && cd fleetwire-rs
 cargo run --example pricing_table   # 엔드포인트 16개 중 어느 것이 유료인지
 cargo run --example offline_demo    # 위 다섯 가지 중 넷을 가짜 서버로 직접 확인(장면 8개, 주장 23개)
+cargo run --example daily_limit     # 하루 상한에 걸린 유료 호출을 거절(fleetwire-cost)
 ```
 
 계정이 있으면 [빠른 시작](crates/fleetwire/README.md#quick-start) 세 단계로 차 목록을 받습니다.
 이 호출은 무료이고 차를 깨우지 않습니다.
 
-## 숫자 (2026-11-20 기준)
+## 숫자 (2026-11-29 기준)
 
 | | |
 |---|---|
 | 엔드포인트 | GET 16개(차량 12, 사용자 4), 2개가 유료입니다. 실제 응답을 본 곳만 타입을 정하고 나머지는 JSON 그대로 둡니다 |
-| 시험 | 단위 시험 419개(`fleetwire` 410, `fleetwire-testkit` 9), README 예제는 문서 시험으로 컴파일합니다 |
+| 시험 | 단위 시험 488개(`fleetwire` 410, `fleetwire-cost` 69, `fleetwire-testkit` 9), README 예제는 문서 시험으로 컴파일합니다 |
 | CI | stable·beta·MSRV 1.89, clippy 경고 0, cargo deny, gitleaks, 자가 시험이 있는 불변식 게이트 |
 | 실행 방식 | 동기(`ureq` + rustls), 비동기 런타임 없음 |
 | `unsafe` | 워크스페이스 전체에서 금지 |
