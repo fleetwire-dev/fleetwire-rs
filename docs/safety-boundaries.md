@@ -1,7 +1,8 @@
 # Safety boundaries of the private workspace
 
-The two crates in this repository, `fleetwire` and its test kit, are two of thirteen. The other
-eleven are private: they receive a car's telemetry, judge it, notify a phone, answer a voice assistant through a
+The three crates in this repository, `fleetwire`, `fleetwire-cost` and its test kit, are three of
+the fourteen in the private workspace. The other eleven are private: they receive a car's
+telemetry, judge it, notify a phone, answer a voice assistant through a
 remote MCP server, and in six narrow cases send a command to the car. They are private because
 they are built around one household's location data, not because the design is a secret.
 
